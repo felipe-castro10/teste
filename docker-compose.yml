@@ -1,0 +1,38 @@
+
+services:
+  # BANCO DE DADOS
+  api-db:
+    image: bitnami/postgresql:latest
+    container_name: mauridesk-db
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRESQL_USERNAME=mauridesk
+      - POSTGRESQL_PASSWORD=m81912a
+      - POSTGRESQL_DATABASE=apimauridesk
+    volumes:
+      - pgdata:/bitnami/postgresql
+
+  # BACK-END
+  api-server:
+    build: ./mauridesk-api # Caminho para a pasta do seu back
+    container_name: mauridesk-api
+    ports:
+      - "8000:8000"
+      - "5555:5555"
+    environment:
+      - DATABASE_URL=postgresql://mauridesk:m81912a@api-db:5432/apimauridesk
+    depends_on:
+      - api-db
+
+  # FRONT-END
+  web-app:
+    build: ./mauridesk-web # Caminho para a pasta do seu front
+    container_name: mauridesk-web
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api-server
+
+volumes:
+  pgdata:
